@@ -44,4 +44,4 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" dist/*.exe --title "Plexo $TAG" \
-            --notes "Adds **Batch download**: paste many links, or use an IDM-style \`*\` wildcard (\`https://site/img*.jpg\`, From / To / Digits), check them all, and start them together."
+            --notes "Adds **Batch download** and an **Unlimited** downloads-at-once option: paste many links, or use an IDM-style \`*\` wildcard (\`https://site/img*.jpg\`, From / To / Digits), check them all, and start them together."

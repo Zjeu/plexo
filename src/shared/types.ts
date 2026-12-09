@@ -597,7 +597,9 @@ export interface AppSettings {
 /** bytes: MB/s. bits: Mbps, as internet plans and speed tests count them. */
 export type SpeedUnit = 'bytes' | 'bits'
 
-export const DOWNLOADS_AT_ONCE = { default: 2, min: 1, max: 4 }
+/** `max` is the highest count the stepper counts up to; one step past it is `unlimited`, a count
+ * no one reaches, so every download starts at once and none waits in the queue. */
+export const DOWNLOADS_AT_ONCE = { default: 2, min: 1, max: 4, unlimited: 999 }
 /** Seconds of speed history a download keeps (a sample a second), and so the span the throughput
  * chart always shows. */
 export const SPEED_HISTORY_SECONDS = 60

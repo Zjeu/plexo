@@ -252,7 +252,10 @@ function sanitizeSettings(parsed: unknown): AppSettings {
   }
   // Clamped rather than dropped: a count saved under an older, higher limit keeps the most allowed.
   if (Number.isInteger(downloadsAtOnce) && (downloadsAtOnce as number) >= DOWNLOADS_AT_ONCE.min) {
-    settings.downloadsAtOnce = Math.min(downloadsAtOnce as number, DOWNLOADS_AT_ONCE.max)
+    settings.downloadsAtOnce =
+      downloadsAtOnce === DOWNLOADS_AT_ONCE.unlimited
+        ? DOWNLOADS_AT_ONCE.unlimited
+        : Math.min(downloadsAtOnce as number, DOWNLOADS_AT_ONCE.max)
   }
   if (parsed.networkPreferences !== undefined) {
     settings.networkPreferences = sanitizeNetworkPreferences(parsed.networkPreferences)

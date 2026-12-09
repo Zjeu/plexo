@@ -11,7 +11,9 @@ import {
   type NetworkPreference,
   type UsenetServer
 } from '@shared/types'
+import { cn } from 'cn'
 import { Minus, Plus } from 'lucide-react'
+import { Checkbox } from './ui/checkbox'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNetworkUsage } from '../hooks/useNetworks'
 import { useNetworkVisuals } from '../hooks/useNetworkVisuals'
@@ -259,6 +261,9 @@ function GeneralPage({
     }
   }, [draft.defaultDestinationDir])
   const { speedLimit, slowMode, slowModeSpeed, downloadsAtOnce } = draft
+  const unlimitedDownloads = downloadsAtOnce >= DOWNLOADS_AT_ONCE.unlimited
+  // What it was before Unlimited was ticked, so unticking brings it back.
+  const [limitedCount, setLimitedCount] = useState(DOWNLOADS_AT_ONCE.default)
   const [confirmReset, setConfirmReset] = useState(false)
   const atDefaults = Object.entries(GENERAL_DEFAULTS).every(
     ([key, value]) => draft[key as keyof typeof GENERAL_DEFAULTS] === value
@@ -347,37 +352,65 @@ function GeneralPage({
 
       <section className={sectionClass}>
         <h4 className={headingClass}>Downloads at once</h4>
-        <p className={hintClass}>Other downloads wait in the queue and start automatically.</p>
-        <div className="flex items-center gap-3 text-[13.5px]">
-          <div className="flex items-center rounded-lg border border-input">
+        <p className={hintClass}>
+          Other downloads wait in the queue and start automatically. Past 4, the next step is
+          unlimited (∞): everything starts at once.
+        </p>
+        <div className="flex flex-wrap items-center gap-3 text-[13.5px]">
+          <div
+            className={cn(
+              'flex items-center rounded-lg border border-input',
+              unlimitedDownloads && 'opacity-50'
+            )}
+          >
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               aria-label="Decrease simultaneous downloads"
-              disabled={downloadsAtOnce <= DOWNLOADS_AT_ONCE.min}
+              disabled={unlimitedDownloads || downloadsAtOnce <= DOWNLOADS_AT_ONCE.min}
               onClick={() => change({ downloadsAtOnce: downloadsAtOnce - 1 })}
             >
               <Minus />
             </Button>
-            <output
+            <input
+              type="number"
               aria-label="Downloads at once"
-              className="w-8 text-center font-mono tabular-nums"
-            >
-              {downloadsAtOnce}
-            </output>
+              min={DOWNLOADS_AT_ONCE.min}
+              max={DOWNLOADS_AT_ONCE.max}
+              disabled={unlimitedDownloads}
+              value={unlimitedDownloads ? '' : downloadsAtOnce}
+              placeholder={unlimitedDownloads ? '∞' : undefined}
+              onChange={(event) => {
+                const next = Math.round(Number(event.target.value))
+                if (Number.isFinite(next) && next >= DOWNLOADS_AT_ONCE.min) {
+                  change({ downloadsAtOnce: Math.min(next, DOWNLOADS_AT_ONCE.max) })
+                }
+              }}
+              className="w-14 bg-transparent text-center font-mono tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            />
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               aria-label="Increase simultaneous downloads"
-              disabled={downloadsAtOnce >= DOWNLOADS_AT_ONCE.max}
+              disabled={unlimitedDownloads || downloadsAtOnce >= DOWNLOADS_AT_ONCE.max}
               onClick={() => change({ downloadsAtOnce: downloadsAtOnce + 1 })}
             >
               <Plus />
             </Button>
           </div>
-          at the same time
+          <label className="flex cursor-pointer items-center gap-2">
+            <Checkbox
+              checked={unlimitedDownloads}
+              onCheckedChange={(checked) => {
+                if (checked) setLimitedCount(downloadsAtOnce)
+                change({ downloadsAtOnce: checked ? DOWNLOADS_AT_ONCE.unlimited : limitedCount })
+              }}
+            />
+            Unlimited
+          </label>
+          {!unlimitedDownloads && 'at the same time'}
         </div>
       </section>
       <ScheduleFields
