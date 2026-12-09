@@ -59,7 +59,7 @@ function BatchForm({ onDone }: { onDone: () => void }): React.JSX.Element {
 
   const [text, setText] = useState('')
   // The IDM-style wildcard: a link with a * where the number goes, and the numbers to put there.
-  const [wildcard, setWildcard] = useState({ url: '', from: '1', to: '10', pad: '0' })
+  const [wildcard, setWildcard] = useState({ url: '', from: '1', to: '10' })
   // null while links are still being typed; a list once they've been sent to be checked.
   const [rows, setRows] = useState<Row[] | null>(null)
   const [oneOffDir, setOneOffDir] = useState<string | null>(null)
@@ -80,12 +80,7 @@ function BatchForm({ onDone }: { onDone: () => void }): React.JSX.Element {
   )
 
   const parsed = parseBatchLinks(text)
-  const wildcardLinks = expandWildcard(
-    wildcard.url,
-    Number(wildcard.from),
-    Number(wildcard.to),
-    Number(wildcard.pad) || 0
-  )
+  const wildcardLinks = expandWildcard(wildcard.url, Number(wildcard.from), Number(wildcard.to))
   const addWildcardLinks = (): void => {
     if (wildcardLinks.length === 0) return
     setText((now) => `${now.trim()}${now.trim() ? '\n' : ''}${wildcardLinks.join('\n')}\n`)
@@ -288,7 +283,7 @@ function BatchForm({ onDone }: { onDone: () => void }): React.JSX.Element {
           />
           <fieldset className="flex flex-col gap-2 rounded-lg border-[0.5px] border-border p-3">
             <legend className="px-1 text-[12px] font-medium text-[var(--text-secondary)]">
-              Numbered files: use * for the number
+              Numbered files: use * where the number goes
             </legend>
             <input
               type="text"
@@ -303,8 +298,7 @@ function BatchForm({ onDone }: { onDone: () => void }): React.JSX.Element {
               {(
                 [
                   ['from', 'From'],
-                  ['to', 'To'],
-                  ['pad', 'Digits']
+                  ['to', 'To']
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="flex items-center gap-1.5">
@@ -321,7 +315,7 @@ function BatchForm({ onDone }: { onDone: () => void }): React.JSX.Element {
                 </label>
               ))}
               <span className="font-mono text-[11px] text-muted-foreground">
-                Digits 3 gives 001, 002…
+                * gives 1, 2 · ** gives 01, 02 · *** gives 001, 002
               </span>
               <Button
                 type="button"

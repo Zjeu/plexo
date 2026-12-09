@@ -74,15 +74,15 @@ export function uniqueFileNames(names: string[]): string[] {
 }
 
 /**
- * IDM-style wildcard: every `*` in `pattern` is replaced by each number from `from` to `to`,
- * zero-padded to `pad` digits (0 for none). `https://x.test/img*.jpg`, 1 to 3, pad 3 gives
- * img001.jpg, img002.jpg, img003.jpg. Returns [] for a pattern with no `*` or a bad range.
+ * IDM-style wildcard. Each run of `*` in `pattern` is replaced by each number from `from` to `to`,
+ * and the number of stars is how many digits it is padded to: `*` is 1, 2, 3 … 10, `**` is
+ * 01, 02 … 10, 11 and `***` is 001, 002 … 010 … 100. A number longer than its stars is never
+ * cut. Returns [] for a pattern with no `*`, one that isn't a web link, or a bad range.
  */
 export function expandWildcard(
   pattern: string,
   from: number,
   to: number,
-  pad = 0,
   limit = MAX_BATCH_LINKS
 ): string[] {
   const link = pattern.trim()
@@ -90,7 +90,7 @@ export function expandWildcard(
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from) return []
   const out: string[] = []
   for (let n = from; n <= to && out.length < limit; n++) {
-    out.push(link.replaceAll('*', String(n).padStart(Math.max(0, pad), '0')))
+    out.push(link.replace(/\*+/g, (stars) => String(n).padStart(stars.length, '0')))
   }
   return out
 }

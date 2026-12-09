@@ -63,16 +63,36 @@ test('shared file names get numbered', () => {
   ])
 })
 
-test('an IDM-style * is replaced by each padded number', () => {
-  assert.deepEqual(expandWildcard('https://x.test/img*.jpg', 1, 3, 3), [
+test('one * is not padded', () => {
+  assert.deepEqual(expandWildcard('https://x.test/part*.rar', 8, 11), [
+    'https://x.test/part8.rar',
+    'https://x.test/part9.rar',
+    'https://x.test/part10.rar',
+    'https://x.test/part11.rar'
+  ])
+})
+
+test('the number of stars is the number of digits', () => {
+  assert.deepEqual(expandWildcard('https://x.test/part**.rar', 8, 11), [
+    'https://x.test/part08.rar',
+    'https://x.test/part09.rar',
+    'https://x.test/part10.rar',
+    'https://x.test/part11.rar'
+  ])
+  assert.deepEqual(expandWildcard('https://x.test/img***.jpg', 1, 3), [
     'https://x.test/img001.jpg',
     'https://x.test/img002.jpg',
     'https://x.test/img003.jpg'
   ])
-  assert.deepEqual(expandWildcard('https://x.test/a*', 9, 10), [
-    'https://x.test/a9',
-    'https://x.test/a10'
+  assert.deepEqual(expandWildcard('https://x.test/img***.jpg', 99, 101), [
+    'https://x.test/img099.jpg',
+    'https://x.test/img100.jpg',
+    'https://x.test/img101.jpg'
   ])
+})
+
+test('a number longer than its stars is not cut', () => {
+  assert.equal(expandWildcard('https://x.test/a**', 123, 123)[0], 'https://x.test/a123')
 })
 
 test('a wildcard needs a *, a web link and a forward range', () => {
