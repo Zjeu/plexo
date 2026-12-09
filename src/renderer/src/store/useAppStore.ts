@@ -50,6 +50,10 @@ interface AppStore {
   downloadSchedule: DownloadSchedule | undefined
   /** The New download dialog, over whatever the window shows. */
   newDownloadOpen: boolean
+  /** The Batch download dialog: many links at once, checked and started together. */
+  batchOpen: boolean
+  openBatch: () => void
+  closeBatch: () => void
   /** The Telegram dialog: sign-in, then the Saved Messages media browser. */
   telegramOpen: boolean
   openTelegram: () => void
@@ -156,6 +160,9 @@ export const useAppStore = create<AppStore>((set, get) => ({
   setDownloadFilter: (downloadFilter) => set({ downloadFilter }),
   downloadSchedule: initial.downloadSchedule,
   newDownloadOpen: false,
+  batchOpen: false,
+  openBatch: () => set({ batchOpen: true }),
+  closeBatch: () => set({ batchOpen: false }),
   telegramOpen: false,
   openTelegram: () => set({ telegramOpen: true }),
   closeTelegram: () => set({ telegramOpen: false }),

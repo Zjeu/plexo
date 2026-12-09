@@ -3,6 +3,7 @@ import { DownloadActionsProvider } from './components/DownloadActionsProvider'
 import { WelcomeDialog } from './components/ReportingPreference'
 import { LimitsDialog } from './components/LimitsDialog'
 import { NetworkBindingDialog } from './components/NetworkBindingDialog'
+import { BatchDownloadDialog } from './components/BatchDownloadDialog'
 import { NewDownloadDialog } from './components/NewDownloadDialog'
 import { StatusBar } from './components/StatusBar'
 import { TelegramDialog } from './components/TelegramDialog'
@@ -84,6 +85,7 @@ function AppDialogs(): React.JSX.Element {
   return (
     <>
       <NewDownloadDialog />
+      <BatchDownloadDialog />
       <TelegramDialog />
       <NetworkBindingDialog />
       <SettingsModal />

@@ -1,5 +1,5 @@
 import type { DownloadState, FinishedDownload } from '@shared/types'
-import { ChevronRight, Plus, Search, Send, X } from 'lucide-react'
+import { ChevronRight, ListPlus, Plus, Search, Send, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DownloadContextMenu } from '../components/DownloadContextMenu'
@@ -97,6 +97,7 @@ export function DownloadsScreen(): React.JSX.Element {
   const history = useAppStore((store) => store.history)
   const setView = useAppStore((store) => store.setView)
   const openNewDownload = useAppStore((store) => store.openNewDownload)
+  const openBatch = useAppStore((store) => store.openBatch)
   const openTelegram = useAppStore((store) => store.openTelegram)
   const filter = useAppStore((store) => store.downloadFilter)
   const setFilter = useAppStore((store) => store.setDownloadFilter)
@@ -301,6 +302,23 @@ export function DownloadsScreen(): React.JSX.Element {
             />
             <TooltipContent>Telegram Saved Messages</TooltipContent>
           </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => openBatch()}
+                  aria-label="Batch download"
+                  className="px-2.5"
+                >
+                  <ListPlus className="size-3.5" />
+                  <span className="hidden lg:inline">Batch</span>
+                </Button>
+              }
+            />
+            <TooltipContent>Download many links at once</TooltipContent>
+          </Tooltip>
           <Button type="button" onClick={() => openNewDownload()}>
             <Plus data-icon="inline-start" />
             New download
@@ -463,6 +481,7 @@ function EmptyState(): React.JSX.Element {
   )
   const loadInterfaces = useAppStore((store) => store.loadInterfaces)
   const openNewDownload = useAppStore((store) => store.openNewDownload)
+  const openBatch = useAppStore((store) => store.openBatch)
   const openTelegram = useAppStore((store) => store.openTelegram)
 
   return (
@@ -498,6 +517,10 @@ function EmptyState(): React.JSX.Element {
             <Button type="button" variant="secondary" onClick={() => openTelegram()}>
               <Send data-icon="inline-start" />
               Telegram
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => openBatch()}>
+              <ListPlus data-icon="inline-start" />
+              Batch
             </Button>
             <Button type="button" onClick={() => openNewDownload()}>
               <Plus data-icon="inline-start" />
